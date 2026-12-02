@@ -1,0 +1,18 @@
+{
+  "github_repo": "sehrcool72-code/GRAZ-HBF",
+  "release_channel": "beta",
+  "news": [
+    {
+      "title": "GRAZ HBF — Beta",
+      "date": "2026-12",
+      "body": "Krampusnacht, 5. Dezember. Der letzte S 5 nach Leibnitz fährt euch vor der Nase davon. Dann gehen im Hauptbahnhof die Lichter aus.\n\n*Krampus night, December 5th. The last train leaves without you. Then the lights go out.*",
+      "pinned": true
+    },
+    {
+      "title": "Was die Beta enthält",
+      "date": "2026-12",
+      "body": "2-Spieler-Online-Koop · Hauptbahnhof, Tram-Unterführung, Technik, Annenstraße, die WG · deutsche Sprachausgabe, Untertitel DE/EN · Beta: Fehler sind zu erwarten.",
+      "pinned": true
+    }
+  ]
+}
