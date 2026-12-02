@@ -10,6 +10,7 @@ Talks to api.github.com / github.com only, sends no data about the player.
 import hashlib
 import json
 import os
+import re
 import platform
 import shutil
 import subprocess
@@ -277,13 +278,17 @@ class Launcher(QObject):
                          "body": (r.get("body") or "").strip()[:1200], "url": r.get("html_url", "")})
             if latest is None:
                 assets = r.get("assets", [])
-                game = next((a for a in assets if a["name"].lower().startswith("grazhbf-")
-                             and PLATFORM_TAG.lower() in a["name"].lower()
-                             and a["name"].lower().endswith((".zip", ".tar.gz", ".tgz", ".tar.xz", ".tar.zst"))), None)
+                exts = (".zip", ".tar.gz", ".tgz", ".tar.xz", ".tar.zst")
+                mine = [a for a in assets if a["name"].lower().startswith("grazhbf-") and PLATFORM_TAG.lower() in a["name"].lower()]
+                whole = next((a for a in mine if a["name"].lower().endswith(exts)), None)
+                parts = sorted((a for a in mine if re.search(r"\.(zip|tar\.gz|tgz|tar\.xz|tar\.zst)\.\d{3}$", a["name"].lower())),
+                               key=lambda a: a["name"])
                 sums = next((a for a in assets if a["name"].upper().startswith("SHA256SUMS")), None)
-                if game:
-                    latest = {"version": ver, "asset": {"name": game["name"], "url": game["browser_download_url"],
-                                                        "size": game.get("size", 0)},
+                pick = [whole] if whole else parts
+                if pick:
+                    base = pick[0]["name"] if whole else pick[0]["name"].rsplit(".", 1)[0]
+                    latest = {"version": ver, "asset": {"name": base, "urls": [a["browser_download_url"] for a in pick],
+                                                        "size": sum(a.get("size", 0) for a in pick)},
                               "sums_url": sums["browser_download_url"] if sums else ""}
         self._latest = latest
         if news:
@@ -327,8 +332,12 @@ class Launcher(QObject):
         self._part = tmp / (a["name"] + ".part")
         self._file = open(self._part, "wb")
         self._t0 = time.time()
+        self._urls, self._done_bytes = list(a["urls"]), 0
         self._set("downloading", self._t("Lade herunter…", "Downloading…"), 0.0, "")
-        self._reply = self.net.get(self._request(a["url"]))
+        self._next_part()
+
+    def _next_part(self):
+        self._reply = self.net.get(self._request(self._urls.pop(0)))
         self._reply.readyRead.connect(self._on_ready_read)
         self._reply.downloadProgress.connect(self._on_progress)
         self._reply.finished.connect(self._on_download_finished)
@@ -338,7 +347,8 @@ class Launcher(QObject):
             self._file.write(bytes(self._reply.readAll()))
 
     def _on_progress(self, got, total):
-        total = total if total > 0 else self._latest["asset"]["size"]
+        got += self._done_bytes
+        total = self._latest["asset"]["size"] or (total + self._done_bytes)
         dt = max(time.time() - self._t0, 0.001)
         rate = got / dt
         eta = (total - got) / rate if rate > 0 and total > 0 else 0
@@ -353,10 +363,14 @@ class Launcher(QObject):
     def _on_download_finished(self):
         reply, self._reply = self._reply, None
         self._on_ready_read_final(reply)
-        self._file.close()
-        self._file = None
         ok = reply.error() == QNetworkReply.NoError
         reply.deleteLater()
+        if ok and self._urls:
+            self._done_bytes = self._file.tell()
+            self._next_part()
+            return
+        self._file.close()
+        self._file = None
         if not ok:
             self._part.unlink(missing_ok=True)
             self._set("error", self._t("Download abgebrochen.", "Download cancelled."), 0.0, "")
