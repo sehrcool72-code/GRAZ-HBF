@@ -14,7 +14,7 @@
 (89 s, in-engine footage, German VO with English subtitles)
 
 ## Über das Spiel
-5. Dezember, Krampusnacht, kurz vor Mitternacht am Grazer Hauptbahnhof. Tobi und Paul, zwei HTL-Schüler und
+5\. Dezember, Krampusnacht, kurz vor Mitternacht am Grazer Hauptbahnhof. Tobi und Paul, zwei HTL-Schüler und
 Mitbewohner aus Lend, wollen mit dem letzten S 5 zu Flos Party nach Leibnitz. Sie verlieren die Zeit aus den Augen,
 und der Zug fährt ihnen vor der Nase davon. Dann geht im Bahnhof das Licht aus, die Rollläden fallen und die
 Anzeigetafeln zeigen nur noch **ZUG FÄLLT AUS**.
